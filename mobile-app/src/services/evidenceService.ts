@@ -6,6 +6,7 @@
  * Implements resilient live API query with automatic offline demo fallback.
  */
 
+import { Platform } from 'react-native';
 import apiClient, { setBackendReachable } from './apiClient';
 import { EvidenceItem } from '../types';
 import { addRuntimeEvidence, getRuntimeDisputeById } from '../data/mockDisputes';
@@ -20,6 +21,7 @@ export interface EvidenceUploadParams {
   fileName: string;
   mimeType: string;
   fileSize: number;
+  webFile?: Blob;
 }
 
 /** Upload a file as evidence for a dispute */
@@ -39,14 +41,28 @@ export const uploadEvidence = async (
     formData.append('evidence_type', params.evidenceType);
     formData.append('source', 'CARDHOLDER');
     formData.append('actor', 'CARDHOLDER_MOBILE_APP');
-    formData.append('file', {
-      uri: params.fileUri,
-      name: params.fileName,
-      type: params.mimeType,
-    } as unknown as Blob);
+
+    if (Platform.OS === 'web') {
+      const fileBlob: Blob =
+        params.webFile ?? ((await fetch(params.fileUri).then((res) => res.blob())) as Blob);
+      (formData as unknown as { append: (name: string, value: Blob, fileName?: string) => void }).append(
+        'file',
+        fileBlob,
+        params.fileName
+      );
+    } else {
+      formData.append('file', {
+        uri: params.fileUri,
+        name: params.fileName,
+        type: params.mimeType,
+      } as unknown as Blob);
+    }
 
     const response = await apiClient.post('/evidence/upload', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      headers:
+        Platform.OS === 'web'
+          ? { 'Content-Type': undefined }
+          : { 'Content-Type': 'multipart/form-data' },
     });
     setBackendReachable(true);
     return response.data;

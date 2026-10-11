@@ -58,6 +58,7 @@ export default function DisputeWizardScreen({ navigation }: Props) {
     uri: string;
     size: number;
     mimeType: string;
+    webFile?: Blob;
   } | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -96,6 +97,7 @@ export default function DisputeWizardScreen({ navigation }: Props) {
           uri: asset.uri,
           size: asset.size ?? 0,
           mimeType: asset.mimeType ?? 'application/octet-stream',
+          webFile: (asset as unknown as { file?: Blob }).file,
         });
       }
     } catch {
@@ -129,6 +131,7 @@ export default function DisputeWizardScreen({ navigation }: Props) {
           fileName: evidenceFile.name,
           mimeType: evidenceFile.mimeType,
           fileSize: evidenceFile.size,
+          webFile: evidenceFile.webFile,
         });
       }
 
@@ -501,9 +504,9 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     ...Shadow.card,
   },
-  reviewRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs },
-  reviewLabel: { fontSize: Typography.sm, color: Colors.textSecondary },
-  reviewValue: { fontSize: Typography.sm, fontWeight: Typography.bold, color: Colors.textPrimary },
+  reviewRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.xs },
+  reviewLabel: { fontSize: Typography.sm, color: Colors.textSecondary, flexShrink: 0 },
+  reviewValue: { fontSize: Typography.sm, fontWeight: Typography.bold, color: Colors.textPrimary, flex: 1, textAlign: 'right' },
   warningBox: {
     backgroundColor: '#FFFBEB',
     borderRadius: Radius.md,
