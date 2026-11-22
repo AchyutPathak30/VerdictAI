@@ -286,7 +286,13 @@ export default function DisputeDetailScreen({ navigation, route }: Props) {
             caseFile.evidence_items.map((item, idx) => (
               <View key={idx} style={styles.evidenceItem}>
                 <Text style={styles.evidenceType}>📄 {item.evidence_type}</Text>
-                <Text style={styles.evidenceFile}>{item.file_name ?? 'Structured Payload'}</Text>
+                <Text
+                  style={styles.evidenceFile}
+                  numberOfLines={1}
+                  ellipsizeMode="middle"
+                >
+                  {item.file_name ?? 'Structured Payload'}
+                </Text>
               </View>
             ))
           )}
@@ -548,12 +554,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: Spacing.md,
     borderWidth: 1,
     borderColor: Colors.border,
     ...Shadow.card,
   },
-  evidenceType: { fontSize: Typography.sm, fontWeight: Typography.bold, color: Colors.textPrimary },
-  evidenceFile: { fontSize: Typography.xs, color: Colors.textSecondary },
+  evidenceType: { fontSize: Typography.sm, fontWeight: Typography.bold, color: Colors.textPrimary, flexShrink: 0 },
+  evidenceFile: { fontSize: Typography.xs, color: Colors.textSecondary, flex: 1, textAlign: 'right' },
   statementBox: {
     backgroundColor: '#FFFFFF',
     borderRadius: Radius.md,
